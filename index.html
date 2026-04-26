@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIỆT NAM - Hào Khí Sông Núi | Đất Nước Hùng Cường</title>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { 
+            --red:#DA251D; 
+            --gold:#FFCD00; 
+            --bg:#0a0a0a; 
+            --dark:#050505; 
+            --panel:#111111;
+            --success:#00C853;
+            --warning:#FFD600;
+            --danger:#FF1744;
+            --info:#00B0FF;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior:smooth; }
+        body { background:var(--bg); color:#fff; font-family:'Be Vietnam Pro',sans-serif; overflow-x:hidden; }
+
+        #particles { position:fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+
+        .preloader { position:fixed; inset:0; z-index:9999; background:var(--dark); display:flex; align-items:center; justify-content:center; transition:opacity 0.8s,visibility 0.8s; }
+        .preloader.hide { opacity:0; visibility:hidden; }
+        .preloader-star { font-size:6rem; color:var(--gold); animation:spinStar 1.5s linear infinite; }
+        @keyframes spinStar { 0%{transform:rotate(0deg) scale(1)} 50%{transform:rotate(180deg) scale(1.3)} 100%{transform:rotate(360deg) scale(1)} }
+
+        /* Admin Panel Styles */
+        .admin-toggle { position:fixed; top:20px; right:20px; z-index:1001; background:linear-gradient(135deg,var(--red),#8B0000); border:none; color:#fff; padding:12px 20px; border-radius:30px; cursor:pointer; font-weight:700; font-size:0.85rem; letter-spacing:1px; transition:all 0.3s; display:flex; align-items:center; gap:8px; box-shadow:0 4px 20px rgba(218,37,29,0.4); }
+        .admin-toggle:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(218,37,29,0.6); }
+        .admin-toggle i { font-size:1rem; }
+
+        .admin-panel { position:fixed; top:0; right:-450px; width:450px; height:100vh; background:linear-gradient(180deg,var(--panel) 0%,var(--dark) 100%); z-index:1000; transition:right 0.4s cubic-bezier(0.16,1,0.3,1); border-left:2px solid var(--red); box-shadow:-10px 0 50px rgba(0,0,0,0.8); overflow-y:auto; }
+        .admin-panel.open { right:0; }
+        .admin-header { padding:30px; background:linear-gradient(135deg,rgba(218,37,29,0.2) 0%,transparent 100%); border-bottom:1px solid rgba(218,37,29,0.3); }
+        .admin-header h2 { font-size:1.5rem; font-weight:800; display:flex; align-items:center; gap:10px; }
+        .admin-header h2 i { color:var(--gold); }
+        .admin-close { position:absolute; top:30px; right:30px; background:none; border:none; color:rgba(255,255,255,0.6); font-size:1.5rem; cursor:pointer; transition:0.3s; }
+        .admin-close:hover { color:var(--red); transform:rotate(90deg); }
+
+        .admin-content { padding:20px 30px; }
+        .admin-section { margin-bottom:30px; }
+        .admin-section-title { font-size:0.75rem; text-transform:uppercase; letter-spacing:2px; color:rgba(255,255,255,0.4); margin-bottom:15px; font-weight:700; }
+
+        .stat-cards { display:grid; grid-template-columns:repeat(2,1fr); gap:15px; margin-bottom:20px; }
+        .stat-card { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05); border-radius:16px; padding:20px; transition:0.3s; }
+        .stat-card:hover { background:rgba(255,255,255,0.05); border-color:rgba(218,37,29,0.3); transform:translateY(-3px); }
+        .stat-card-icon { width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.2rem; margin-bottom:12px; }
+        .stat-card-icon.green { background:rgba(0,200,83,0.15); color:var(--success); }
+        .stat-card-icon.yellow { background:rgba(255,214,0,0.15); color:var(--warning); }
+        .stat-card-icon.red { background:rgba(255,23,68,0.15); color:var(--danger); }
+        .stat-card-icon.blue { background:rgba(0,176,255,0.15); color:var(--info); }
+        .stat-card-value { font-size:1.8rem; font-weight:800; margin-bottom:4px; }
+        .stat-card-label { font-size:0.8rem; color:rgba(255,255,255,0.5); }
+
+        .api-status { display:flex; align-items:center; gap:10px; padding:15px; background:rgba(0,200,83,0.1); border:1px solid rgba(0,200,83,0.2); border-radius:12px; margin-bottom:20px; }
+        .api-status.offline { background:rgba(255,23,68,0.1); border-color:rgba(255,23,68,0.2); }
+        .api-status-dot { width:10px; height:10px; border-radius:50%; background:var(--success); animation:pulse 2s infinite; }
+        .api-status.offline .api-status-dot { background:var(--danger); animation:none; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+        .api-status-text { font-weight:600; font-size:0.9rem; }
+
+        .admin-btn { width:100%; padding:14px; background:linear-gradient(135deg,var(--red) 0%,#8B0000 100%); border:none; border-radius:12px; color:#fff; font-weight:700; cursor:pointer; transition:0.3s; margin-bottom:10px; display:flex; align-items:center; justify-content:center; gap:8px; }
+        .admin-btn:hover { transform:translateY(-2px); box-shadow:0 8px 25px rgba(218,37,29,0.4); }
+        .admin-btn.secondary { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); }
+        .admin-btn.secondary:hover { background:rgba(255,255,255,0.1); }
+
+        .attack-methods { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+        .method-tag { padding:8px 12px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px; font-size:0.75rem; text-align:center; cursor:pointer; transition:0.3s; }
+        .method-tag:hover { background:rgba(218,37,29,0.15); border-color:var(--red); color:var(--red); }
+        .method-tag.active { background:var(--red); border-color:var(--red); color:#fff; }
+
+        .overlay { position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:999; opacity:0; visibility:hidden; transition:0.4s; backdrop-filter:blur(5px); }
+        .overlay.show { opacity:1; visibility:visible; }
+
+        /* Main Content Styles */
+        nav { position:fixed; top:0; left:0; right:0; z-index:100; padding:20px 40px; display:flex; justify-content:space-between; align-items:center; background:rgba(5,5,5,0.7); backdrop-filter:blur(20px); border-bottom:1px solid rgba(218,37,29,0.15); transition:all 0.4s; }
+        nav.scrolled { padding:12px 40px; background:rgba(5,5,5,0.95); }
+        .nav-brand { font-weight:900; font-size:1.4rem; letter-spacing:3px; }
+        .nav-brand span { color:var(--gold); }
+        .nav-links { display:flex; gap:30px; list-style:none; }
+        .nav-links a { color:rgba(255,255,255,0.6); text-decoration:none; font-weight:600; font-size:0.9rem; letter-spacing:1px; transition:0.3s; position:relative; }
+        .nav-links a::after { content:''; position:absolute; bottom:-4px; left:0; width:0; height:2px; background:var(--red); transition:0.3s; }
+        .nav-links a:hover { color:#fff; }
+        .nav-links a:hover::after { width:100%; }
+
+        .hero { min-height:100vh; display:flex; align-items:center; justify-content:center; position:relative; background:radial-gradient(ellipse at 30% 50%,rgba(218,37,29,0.12) 0%,transparent 60%),radial-gradient(ellipse at 70% 50%,rgba(255,205,0,0.06) 0%,transparent 60%); overflow:hidden; }
+        .hero::before { content:''; position:absolute; top:0; left:-100%; width:300%; height:100%; background:linear-gradient(90deg,transparent 0%,rgba(218,37,29,0.04) 25%,transparent 50%,rgba(255,205,0,0.03) 75%,transparent 100%); animation:flagWave 8s linear infinite; }
+        @keyframes flagWave { 0%{transform:translateX(0)} 100%{transform:translateX(33.33%)} }
+
+        .hero-star-bg { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:25rem; color:var(--gold); opacity:0.03; filter:blur(5px); animation:breathe 6s ease-in-out infinite; z-index:1; }
+        @keyframes breathe { 0%,100%{transform:translate(-50%,-50%) scale(1) rotate(0deg);opacity:0.03} 50%{transform:translate(-50%,-50%) scale(1.08) rotate(3deg);opacity:0.07} }
+
+        .hero-content { position:relative; z-index:10; text-align:center; padding:0 20px; }
+        .hero-subtitle { font-size:1.1rem; font-weight:600; color:var(--gold); letter-spacing:8px; text-transform:uppercase; margin-bottom:1rem; opacity:0; animation:fadeUp 1s 0.5s forwards; }
+        .hero h1 { font-family:'Playfair Display',serif; font-size:clamp(4rem,14vw,13rem); font-weight:900; line-height:0.85; margin-bottom:1.5rem; background:linear-gradient(180deg,#fff 0%,#ccc 50%,#888 100%); background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent; opacity:0; animation:fadeUp 1s 0.8s forwards; }
+        .hero-desc { font-size:1.3rem; max-width:700px; margin:0 auto 2.5rem; color:rgba(255,255,255,0.5); line-height:1.8; opacity:0; animation:fadeUp 1s 1.1s forwards; }
+        .hero-cta { display:inline-flex; gap:20px; opacity:0; animation:fadeUp 1s 1.4s forwards; }
+        @keyframes fadeUp { from{opacity:0;transform:translateY(40px)} to{opacity:1;transform:translateY(0)} }
+
+        .btn { padding:16px 40px; border-radius:50px; font-weight:700; font-size:1rem; letter-spacing:1px; text-decoration:none; transition:0.4s; cursor:pointer; border:none; display:inline-flex; align-items:center; gap:10px; }
+        .btn-primary { background:var(--red); color:#fff; box-shadow:0 0 30px rgba(218,37,29,0.4); }
+        .btn-primary:hover { transform:translateY(-3px) scale(1.05); box-shadow:0 10px 50px rgba(218,37,29,0.6); }
+        .btn-outline { background:transparent; color:var(--gold); border:2px solid var(--gold); }
+        .btn-outline:hover { background:var(--gold); color:#000; transform:translateY(-3px); }
+        .btn-white { background:#fff; color:var(--red); font-weight:900; box-shadow:0 0 40px rgba(255,255,255,0.2); }
+        .btn-white:hover { transform:translateY(-3px) scale(1.05); box-shadow:0 15px 50px rgba(255,255,255,0.3); }
+
+        .scroll-indicator { position:absolute; bottom:40px; left:50%; transform:translateX(-50%); z-index:10; animation:bounce 2s infinite; }
+        .scroll-indicator span { display:block; width:24px; height:24px; border-bottom:2px solid var(--gold); border-right:2px solid var(--gold); transform:rotate(45deg); opacity:0.5; }
+        @keyframes bounce { 0%,20%,50%,80%,100%{transform:translateX(-50%) translateY(0)} 40%{transform:translateX(-50%) translateY(-15px)} 60%{transform:translateX(-50%) translateY(-8px)} }
+
+        section { position:relative; z-index:1; }
+        .container { max-width:1200px; margin:0 auto; padding:0 20px; text-align:center; }
+        .section-badge { display:inline-block; padding:8px 24px; border-radius:50px; background:rgba(218,37,29,0.1); border:1px solid rgba(218,37,29,0.3); color:var(--red); font-weight:700; font-size:0.85rem; letter-spacing:2px; text-transform:uppercase; margin-bottom:1.5rem; }
+        .section-title { font-family:'Playfair Display',serif; font-size:clamp(2.5rem,5vw,4.5rem); font-weight:900; margin-bottom:1.5rem; background:linear-gradient(135deg,#fff 0%,#aaa 100%); background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        .section-desc { color:rgba(255,255,255,0.45); font-size:1.15rem; max-width:650px; margin:0 auto 4rem; line-height:1.8; }
+
+        .stats-bar { padding:80px 0; background:linear-gradient(135deg,rgba(218,37,29,0.08) 0%,rgba(255,205,0,0.04) 100%); border-top:1px solid rgba(218,37,29,0.1); border-bottom:1px solid rgba(218,37,29,0.1); }
+        .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:30px; }
+        .stat-item { padding:30px; }
+        .stat-number { font-size:3.5rem; font-weight:900; background:linear-gradient(135deg,var(--red),var(--gold)); background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        .stat-label { color:rgba(255,255,255,0.4); font-size:0.95rem; margin-top:8px; letter-spacing:1px; }
+
+        .spirit-section { padding:140px 0; }
+        .spirit-grid { display:grid; grid-template-columns:1fr 1fr; gap:80px; text-align:left; align-items:center; }
+        .spirit-text h3 { font-size:2.5rem; font-weight:900; margin-bottom:1.5rem; color:#fff; }
+        .spirit-text h3 span { color:var(--gold); }
+        .spirit-text p { color:rgba(255,255,255,0.5); line-height:2; font-size:1.1rem; margin-bottom:1.5rem; }
+        .spirit-visual { position:relative; height:400px; display:flex; align-items:center; justify-content:center; }
+        .spirit-star { font-size:12rem; color:var(--gold); animation:floatStar 4s ease-in-out infinite; filter:drop-shadow(0 0 40px rgba(255,205,0,0.3)); }
+        @keyframes floatStar { 0%,100%{transform:translateY(0) rotate(0deg)} 50%{transform:translateY(-20px) rotate(5deg)} }
+        .spirit-ring { position:absolute; width:300px; height:300px; border:2px solid rgba(218,37,29,0.2); border-radius:50%; animation:ringPulse 3s ease-in-out infinite; }
+        .spirit-ring:nth-child(2) { width:380px; height:380px; animation-delay:1s; border-color:rgba(255,205,0,0.1); }
+        @keyframes ringPulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.1);opacity:0.5} }
+
+        .features-section { padding:140px 0; background:var(--dark); }
+        .features-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:30px; }
+        .feature-card { background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); padding:50px 35px; border-radius:24px; transition:0.5s; position:relative; overflow:hidden; }
+        .feature-card::before { content:''; position:absolute; top:0; left:0; width:100%; height:3px; background:linear-gradient(90deg,var(--red),var(--gold)); transform:scaleX(0); transform-origin:left; transition:0.5s; }
+        .feature-card:hover::before { transform:scaleX(1); }
+        .feature-card:hover { transform:translateY(-10px); background:rgba(218,37,29,0.04); border-color:rgba(218,37,29,0.2); box-shadow:0 30px 80px rgba(218,37,29,0.15); }
+        .feature-icon { font-size:2.5rem; margin-bottom:1.5rem; display:block; }
+        .feature-card h3 { font-size:1.5rem; font-weight:700; margin-bottom:1rem; color:#fff; }
+        .feature-card p { color:rgba(255,255,255,0.4); line-height:1.8; font-size:1rem; }
+
+        .timeline-section { padding:140px 0; }
+        .timeline { position:relative; max-width:800px; margin:0 auto; padding-left:40px; }
+        .timeline::before { content:''; position:absolute; left:15px; top:0; width:2px; height:100%; background:linear-gradient(180deg,var(--red),var(--gold)); }
+        .timeline-item { position:relative; padding:30px 0 30px 40px; opacity:0; transform:translateX(-20px); transition:0.6s; }
+        .timeline-item.visible { opacity:1; transform:translateX(0); }
+        .timeline-item::before { content:'★'; position:absolute; left:-5px; top:35px; color:var(--gold); font-size:1.2rem; }
+        .timeline-year { color:var(--red); font-weight:900; font-size:1.4rem; margin-bottom:5px; }
+        .timeline-text { color:rgba(255,255,255,0.5); line-height:1.7; }
+
+        .quote-section { padding:120px 0; background:linear-gradient(135deg,rgba(218,37,29,0.1) 0%,transparent 50%); }
+        .quote-mark { font-size:6rem; color:var(--gold); opacity:0.3; font-family:'Playfair Display',serif; line-height:1; }
+        .quote-text { font-family:'Playfair Display',serif; font-size:clamp(1.5rem,3vw,2.5rem); font-style:italic; color:rgba(255,255,255,0.7); max-width:800px; margin:0 auto; line-height:1.6; }
+        .quote-author { color:var(--gold); font-weight:700; margin-top:1.5rem; font-size:1.1rem; }
+
+        .cta-section { padding:120px 0; background:linear-gradient(135deg,var(--red) 0%,#8B0000 100%); position:relative; overflow:hidden; }
+        .cta-section::before { content:'★'; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:30rem; color:rgba(255,255,255,0.04); }
+        .cta-section h2 { font-family:'Playfair Display',serif; font-size:3.5rem; font-weight:900; margin-bottom:1.5rem; }
+        .cta-section p { font-size:1.3rem; max-width:700px; margin:0 auto 2.5rem; opacity:0.85; line-height:1.8; }
+
+        footer { padding:60px 0; background:#000; border-top:1px solid rgba(255,255,255,0.05); }
+        .footer-content { display:flex; justify-content:space-between; align-items:center; }
+        .footer-brand { font-weight:900; font-size:1.2rem; letter-spacing:2px; }
+        .footer-brand span { color:var(--gold); }
+        .footer-text { color:#444; font-size:0.85rem; }
+
+        .reveal { opacity:0; transform:translateY(50px); transition:0.8s cubic-bezier(0.16,1,0.3,1); }
+        .reveal.visible { opacity:1; transform:translateY(0); }
+
+        .glitch { position:relative; }
+        .glitch::before,.glitch::after { content:attr(data-text); position:absolute; top:0; left:0; width:100%; height:100%; }
+        .glitch::before { left:2px; text-shadow:-2px 0 var(--red); clip-path:inset(0); animation:g1 3s infinite linear alternate-reverse; }
+        .glitch::after { left:-2px; text-shadow:2px 0 var(--gold); clip-path:inset(0); animation:g2 3s infinite linear alternate-reverse; }
+        @keyframes g1 { 0%{clip-path:inset(40% 0 61% 0)} 20%{clip-path:inset(92% 0 1% 0)} 40%{clip-path:inset(43% 0 1% 0)} 60%{clip-path:inset(25% 0 58% 0)} 80%{clip-path:inset(54% 0 7% 0)} 100%{clip-path:inset(58% 0 43% 0)} }
+        @keyframes g2 { 0%{clip-path:inset(65% 0 13% 0)} 20%{clip-path:inset(79% 0 14% 0)} 40%{clip-path:inset(48% 0 38% 0)} 60%{clip-path:inset(10% 0 75% 0)} 80%{clip-path:inset(30% 0 50% 0)} 100%{clip-path:inset(94% 0 5% 0)} }
+
+        @media(max-width:768px) {
+            .admin-panel { width:100%; right:-100%; }
+            .stats-grid { grid-template-columns:repeat(2,1fr); }
+            .spirit-grid { grid-template-columns:1fr; text-align:center; }
+            .spirit-visual { margin-top:40px; }
+            .footer-content { flex-direction:column; gap:20px; text-align:center; }
+            .nav-links { display:none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Admin Toggle Button -->
+<button class="admin-toggle" onclick="toggleAdminPanel()">
+    <i class="fas fa-shield-alt"></i>
+    <span>Admin</span>
+</button>
+
+<!-- Overlay -->
+<div class="overlay" id="overlay" onclick="toggleAdminPanel()"></div>
+
+<!-- Admin Panel -->
+<div class="admin-panel" id="adminPanel">
+    <div class="admin-header">
+        <button class="admin-close" onclick="toggleAdminPanel()">
+            <i class="fas fa-times"></i>
+        </button>
+        <h2><i class="fas fa-crown"></i> Control Panel</h2>
+    </div>
+    <div class="admin-content">
+        <div class="api-status" id="apiStatus">
+            <div class="api-status-dot"></div>
+            <span class="api-status-text">API Online</span>
+        </div>
+
+        <div class="admin-section">
+            <div class="admin-section-title">Real-time Statistics</div>
+            <div class="stat-cards">
+                <div class="stat-card">
+                    <div class="stat-card-icon green"><i class="fas fa-robot"></i></div>
+                    <div class="stat-card-value" id="botCount">0</div>
+                    <div class="stat-card-label">Bots Online</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon yellow"><i class="fas fa-bolt"></i></div>
+                    <div class="stat-card-value" id="attackCount">0</div>
+                    <div class="stat-card-label">Active Attacks</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon blue"><i class="fas fa-users"></i></div>
+                    <div class="stat-card-value" id="userCount">0</div>
+                    <div class="stat-card-label">Users Online</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon red"><i class="fas fa-server"></i></div>
+                    <div class="stat-card-value" id="uptime">0h</div>
+                    <div class="stat-card-label">Uptime</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-section">
+            <div class="admin-section-title">Quick Actions</div>
+            <button class="admin-btn" onclick="refreshStats()">
+                <i class="fas fa-sync-alt"></i> Refresh Stats
+            </button>
+            <button class="admin-btn secondary" onclick="stopAllAttacks()">
+                <i class="fas fa-stop-circle"></i> Emergency Stop All
+            </button>
+        </div>
+
+        <div class="admin-section">
+            <div class="admin-section-title">Attack Methods</div>
+            <div class="attack-methods">
+                <div class="method-tag">udpflood</div>
+                <div class="method-tag">synflood</div>
+                <div class="method-tag">ackflood</div>
+                <div class="method-tag">tcpstomp</div>
+                <div class="method-tag">udpsmart</div>
+                <div class="method-tag">httpflood</div>
+                <div class="method-tag">udpbypass</div>
+                <div class="method-tag">synbypass</div>
+            </div>
+        </div>
+
+        <div class="admin-section">
+            <div class="admin-section-title">Server Info</div>
+            <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:15px; font-size:0.85rem; color:rgba(255,255,255,0.6);">
+                <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                    <span>CNC Port:</span>
+                    <span style="color:var(--gold); font-weight:600;">55555</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                    <span>API Port:</span>
+                    <span style="color:var(--gold); font-weight:600;">8080</span>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span>Version:</span>
+                    <span style="color:var(--gold); font-weight:600;">v7.7 Premium</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="preloader" id="preloader"><div class="preloader-star">★</div></div>
+<canvas id="particles"></canvas>
+
+<nav id="navbar">
+    <div class="nav-brand">VIỆT<span>★</span>NAM</div>
+    <ul class="nav-links">
+        <li><a href="#hero">Trang Chủ</a></li>
+        <li><a href="#spirit">Tinh Thần</a></li>
+        <li><a href="#features">Sức Mạnh</a></li>
+        <li><a href="#history">Lịch Sử</a></li>
+        <li><a href="#cta">Tham Gia</a></li>
+    </ul>
+</nav>
+
+<section class="hero" id="hero">
+    <div class="hero-star-bg">★</div>
+    <div class="hero-content">
+        <p class="hero-subtitle">⚡ Hào Khí Dân Tộc ⚡</p>
+        <h1 class="glitch" data-text="VIỆT NAM">VIỆT NAM</h1>
+        <p class="hero-desc">Đất nước anh hùng từ ngàn đời nay — nơi ý chí bất khuất và khát vọng vươn lên hòa quyện thành sức mạnh không gì ngăn nổi. Chúng ta không chỉ tồn tại, chúng ta <strong style="color:var(--gold)">thống trị</strong>.</p>
+        <div class="hero-cta">
+            <a href="#spirit" class="btn btn-primary">Khám Phá Ngay</a>
+            <a href="#history" class="btn btn-outline">Dòng Lịch Sử</a>
+        </div>
+    </div>
+    <div class="scroll-indicator"><span></span></div>
+</section>
+
+<section class="stats-bar">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-item reveal"><div class="stat-number" data-target="4000">0</div><div class="stat-label">Năm Văn Hiến</div></div>
+            <div class="stat-item reveal"><div class="stat-number" data-target="100">0</div><div class="stat-label">Triệu Dân Hùng Cường</div></div>
+            <div class="stat-item reveal"><div class="stat-number" data-target="54">0</div><div class="stat-label">Dân Tộc Anh Em</div></div>
+            <div class="stat-item reveal"><div class="stat-number" data-target="1">0</div><div class="stat-label">Trái Tim Việt Nam</div></div>
+        </div>
+    </div>
+</section>
+
+<section class="spirit-section" id="spirit">
+    <div class="container">
+        <div class="spirit-grid">
+            <div class="spirit-text reveal">
+                <span class="section-badge">Tinh Thần Bất Diệt</span>
+                <h3>Ý Chí Thép <span>★</span> Hào Khí Sông Núi</h3>
+                <p>Từ những ngày chống giặc ngoại xâm đầu tiên đến kỷ nguyên vươn mình ra thế giới, tinh thần Việt Nam chưa bao giờ tắt. Máu anh hùng chảy trong từng huyết quản, lửa tự hào bùng cháy trong từng nhịp đập.</p>
+                <p>Không có sức mạnh nào có thể khuất phục dân tộc này. Chúng ta đã vượt qua bão giông, và chúng ta sẽ tiếp tục <strong style="color:var(--gold)">vươn lên rực rỡ</strong>.</p>
+                <a href="#features" class="btn btn-primary" style="margin-top:10px">Sức Mạnh Của Chúng Ta</a>
+            </div>
+            <div class="spirit-visual reveal">
+                <div class="spirit-ring"></div>
+                <div class="spirit-ring"></div>
+                <div class="spirit-star">★</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="features-section" id="features">
+    <div class="container">
+        <span class="section-badge reveal">Sức Mạnh Vô Song</span>
+        <h2 class="section-title reveal">Vì Sao Việt Nam Bất Bại?</h2>
+        <p class="section-desc reveal">Năm phẩm chất cốt lõi làm nên sức mạnh không thể phá vỡ của dân tộc Việt Nam anh hùng.</p>
+        <div class="features-grid">
+            <div class="feature-card reveal">
+                <span class="feature-icon">⚔️</span>
+                <h3>Tinh Thần Thép</h3>
+                <p>Không đầu hàng, không lùi bước. Từng thế hệ đã chứng minh: ý chí mạnh hơn gươm đao, quyết tâm thắng qua mọi nghịch cảnh.</p>
+            </div>
+            <div class="feature-card reveal">
+                <span class="feature-icon">🏔️</span>
+                <h3>Non Nước Hùng Vĩ</h3>
+                <p>Từ Tây Bắc hiểm trở đến Đồng bằng trù phú, từ biển đảo thiêng liêng đến rừng núi bạt ngàn — mỗi tấc đất đều mang linh hồn tổ tiên.</p>
+            </div>
+            <div class="feature-card reveal">
+                <span class="feature-icon">🔥</span>
+                <h3>Lửa Khát Vọng</h3>
+                <p>Chúng ta không chỉ mơ về tương lai — chúng ta <strong style="color:var(--gold)">kiến tạo</strong> nó. Việt Nam đang vươn lên mạnh mẽ như biểu tượng của sự đổi mới toàn cầu.</p>
+            </div>
+            <div class="feature-card reveal">
+                <span class="feature-icon">🤝</span>
+                <h3>Đoàn Kết Sắt Son</h3>
+                <p>54 dân tộc anh em, một trái tim đập chung nhịp. Sức mạnh của Việt Nam nằm ở sự đoàn kết không gì phá vỡ được.</p>
+            </div>
+            <div class="feature-card reveal">
+                <span class="feature-icon">🌊</span>
+                <h3>Bản Lĩnh Sóng Gió</h3>
+                <p>Ngàn năm phong ba bão táp, dân tộc này không chỉ đứng vững mà còn vươn cao hơn sau mỗi cơn bão. Gian nan chỉ làm ta mạnh hơn.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="timeline-section" id="history">
+    <div class="container">
+        <span class="section-badge reveal">Dòng Lịch Sử</span>
+        <h2 class="section-title reveal">Hào Khí Ngàn Năm</h2>
+        <p class="section-desc reveal">Mỗi trang sử là một bản hùng ca về tinh thần bất khuất của dân tộc Việt Nam.</p>
+        <div class="timeline">
+            <div class="timeline-item"><div class="timeline-year">938 - Bạch Đằng</div><div class="timeline-text">Ngô Quyền đánh tan quân Nam Hán, chấm dứt ngàn năm Bắc thuộc, mở ra kỷ nguyên độc lập.</div></div>
+            <div class="timeline-item"><div class="timeline-year">1288 - Bạch Đằng Lần Thứ Ba</div><div class="timeline-text">Trần Hưng Đạo tiêu diệt đoàn thuyền Mông-Nguyên, bảo vệ nền văn hiến Đại Việt trước đế quốc lớn nhất thế giới.</div></div>
+            <div class="timeline-item"><div class="timeline-year">1426 - Lê Lợi Khởi Binh</div><div class="timeline-text">Mười năm nương náu, chăn ra lệnh kháng chiến. Lê Lợi đánh đuổi quân Minh, khôi phục sơn hà.</div></div>
+            <div class="timeline-item"><div class="timeline-year">1789 - Ngọc Hồi - Đống Đa</div><div class="timeline-text">Nguyễn Huệ hành quân thần tốc, đánh tan 20 vạn quân Thanh trong kỳ tích quân sự vĩ đại.</div></div>
+            <div class="timeline-item"><div class="timeline-year">1954 - Điện Biên Phủ</div><div class="timeline-text">56 ngày đêm khoét núi, ngủ hầm, mưa dầm, cơm rách — nhưng lòng không run. Chiến thắng lẫy lừng chấn động địa cầu.</div></div>
+            <div class="timeline-item"><div class="timeline-year">1975 - Giải Phóng Miền Nam</div><div class="timeline-text">Mùa xuân ấy, xe tăng tiến vào Dinh Độc Lập. Việt Nam hoàn toàn thống nhất. Cả nước cùng hướng về ngày mai.</div></div>
+        </div>
+    </div>
+</section>
+
+<section class="quote-section">
+    <div class="container reveal">
+        <div class="quote-mark">"</div>
+        <p class="quote-text">Dân tộc Việt Nam là một. Sông có thể cạn, núi có thể mòn, song chân lý đó không bao giờ thay đổi.</p>
+        <div class="quote-author">— Chủ tịch Hồ Chí Minh</div>
+    </div>
+</section>
+
+<section class="cta-section" id="cta">
+    <div class="container reveal">
+        <h2>Cùng Nhau Kiến Tạo Tương Lai</h2>
+        <p>Hãy cùng chúng tôi viết nên những chương mới hào hùng nhất của dân tộc. Khát vọng trong bạn chính là ngọn lửa của Việt Nam ngày mai.</p>
+        <a href="#hero" class="btn btn-white">Về Đỉnh Vinh Quang</a>
+    </div>
+</section>
+
+<footer>
+    <div class="container">
+        <div class="footer-content">
+            <div class="footer-brand">VIỆT<span>★</span>NAM</div>
+            <div class="footer-text">Bản quyền © 2026 — Tự hào Việt Nam. Đất nước hùng cường, dân tộc bất diệt.</div>
+        </div>
+    </div>
+</footer>
+
+<script>
+// Preloader
+window.addEventListener('load',()=>{setTimeout(()=>{document.getElementById('preloader').classList.add('hide')},800)});
+
+// Navbar scroll
+window.addEventListener('scroll',()=>{document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>50)});
+
+// Reveal on scroll
+const revealEls=document.querySelectorAll('.reveal,.timeline-item');
+const revealObs=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');revealObs.unobserve(e.target)}})},{threshold:0.15});
+revealEls.forEach(el=>revealObs.observe(el));
+
+// Counter animation
+const counters=document.querySelectorAll('.stat-number');
+const counterObs=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting){const t=+e.target.dataset.target;let c=0;const inc=t/80;const timer=setInterval(()=>{c+=inc;if(c>=t){e.target.textContent=t.toLocaleString('vi-VN');clearInterval(timer)}else e.target.textContent=Math.floor(c).toLocaleString('vi-VN')},20);counterObs.unobserve(e.target)}})},{threshold:0.5});
+counters.forEach(el=>counterObs.observe(el));
+
+// Particles
+const canvas=document.getElementById('particles');
+const ctx=canvas.getContext('2d');
+let W,H;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize(); window.addEventListener('resize',resize);
+
+class Particle{
+    constructor(){this.reset()}
+    reset(){
+        this.x=Math.random()*W;this.y=Math.random()*H;
+        this.vx=(Math.random()-0.5)*0.3;this.vy=(Math.random()-0.5)*0.3;
+        this.r=Math.random()*1.5+0.5;
+        this.o=Math.random()*0.3+0.1;
+        this.color=Math.random()>0.5?'218,37,29':'255,205,0';
+    }
+    update(){
+        this.x+=this.vx;this.y+=this.vy;
+        if(this.x<0||this.x>W||this.y<0||this.y>H)this.reset();
+    }
+    draw(){
+        ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);
+        ctx.fillStyle=`rgba(${this.color},${this.o})`;ctx.fill();
+    }
+}
+const particles=Array.from({length:80},()=>new Particle());
+function animateParticles(){
+    ctx.clearRect(0,0,W,H);
+    particles.forEach(p=>{p.update();p.draw()});
+    // Draw lines between close particles
+    for(let i=0;i<particles.length;i++){
+        for(let j=i+1;j<particles.length;j++){
+            const dx=particles[i].x-particles[j].x;
+            const dy=particles[i].y-particles[j].y;
+            const d=Math.sqrt(dx*dx+dy*dy);
+            if(d<120){
+                ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);
+                ctx.lineTo(particles[j].x,particles[j].y);
+                ctx.strokeStyle=`rgba(218,37,29,${0.06*(1-d/120)})`;
+                ctx.lineWidth=0.5;ctx.stroke();
+            }
+        }
+    }
+    requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// Admin Panel Functions
+const API_BASE = 'http://103.77.246.163:8080/api';
+let statsInterval;
+
+function toggleAdminPanel() {
+    const panel = document.getElementById('adminPanel');
+    const overlay = document.getElementById('overlay');
+    panel.classList.toggle('open');
+    overlay.classList.toggle('show');
+    
+    if (panel.classList.contains('open')) {
+        refreshStats();
+        statsInterval = setInterval(refreshStats, 5000);
+    } else {
+        clearInterval(statsInterval);
+    }
+}
+
+async function refreshStats() {
+    try {
+        const response = await fetch(`${API_BASE}/health`);
+        if (!response.ok) throw new Error('API Error');
+        
+        const data = await response.json();
+        
+        document.getElementById('botCount').textContent = data.bot_count || 0;
+        document.getElementById('attackCount').textContent = data.active_attacks || 0;
+        document.getElementById('userCount').textContent = data.user_count || 0;
+        document.getElementById('uptime').textContent = data.uptime || '0h';
+        
+        const apiStatus = document.getElementById('apiStatus');
+        apiStatus.classList.remove('offline');
+        apiStatus.querySelector('.api-status-text').textContent = 'API Online';
+        
+    } catch (error) {
+        console.error('Stats error:', error);
+        const apiStatus = document.getElementById('apiStatus');
+        apiStatus.classList.add('offline');
+        apiStatus.querySelector('.api-status-text').textContent = 'API Offline';
+        
+        document.getElementById('botCount').textContent = '-';
+        document.getElementById('attackCount').textContent = '-';
+        document.getElementById('userCount').textContent = '-';
+        document.getElementById('uptime').textContent = '-';
+    }
+}
+
+function stopAllAttacks() {
+    alert('Emergency Stop All triggered!\nThis would stop all active attacks.');
+    console.log('Emergency Stop All - Requires authentication');
+}
+
+// Close admin panel on escape key
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        const panel = document.getElementById('adminPanel');
+        if (panel.classList.contains('open')) {
+            toggleAdminPanel();
+        }
+    }
+});
+</script>
+</body>
+</html>

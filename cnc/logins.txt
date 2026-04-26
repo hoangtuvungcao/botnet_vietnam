@@ -1,0 +1,18 @@
+################################################################################
+# VIET-NAM INFRASTRUCTURE - USER DATABASE (logins.txt)
+# 
+# Fields:
+# 1. Username
+# 2. Password
+# 3. Max Bots (-1 for unlimited)
+# 4. Max Attack Duration (seconds)
+# 5. Concurrent Attacks Allowed
+# 6. Attack Methods Allowed (e.g., "all")
+# 7. Admin Privileges (1 = Yes, 0 = No)
+# 8. API Access Access (1 = Enabled, 0 = Disabled)
+# 
+# Example Template:
+# user_name password_123 5000 3600 1 all 0 1
+################################################################################
+
+1 1 -1 3600 2 all 1 1
